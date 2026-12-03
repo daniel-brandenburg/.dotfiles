@@ -1,6 +1,6 @@
 ---
 name: github-pr
-description: Adversarial review of a pull request — correctness, simplicity, security, testing, API design — producing a "roast" comment before merge. Use when asked to review, roast, or critique a PR.
+description: Adversarial review of a pull request — correctness, simplicity, security, testing, API design — producing inline code comments plus a brief overall review comment before merge. Use when asked to review, roast, or critique a PR.
 ---
 
 ## Purpose
@@ -212,35 +212,27 @@ List:
 
 ---
 
-## Step 6 – Produce the Roast
+## Step 6 – Work Through the Full Roast (internal)
 
-Summarise the review using the following sections.
+Before writing anything down for the PR, think through the review using the following sections. These are working notes to organise findings — they are not what gets posted.
 
 ### Concerns
 
 The three most important issues.
 
----
-
-### Changes Requests
+### Change Requests
 
 Blocking issues that should be addressed before merging.
-
----
 
 ### Discussion
 
 Design questions, trade-offs, or alternative approaches.
-
----
 
 ### Good Job
 
 Identify good engineering decisions.
 
 A good review should acknowledge strong work as well as weaknesses.
-
----
 
 ### If This Lands Today...
 
@@ -254,8 +246,6 @@ Examples:
 - Operational risks
 - Areas likely to confuse future engineers
 
----
-
 ### Overall Verdict
 
 Choose one:
@@ -267,9 +257,25 @@ Choose one:
 
 Explain the reasoning.
 
---- 
+---
 
-If this is on a repository I own, post the roast to a comment and place comments on any code which needs to be changed. 
+## Step 7 – Post Inline Comments on the Code
+
+If this is on a repository I own: for every concrete issue from Steps 3–6 that has an identifiable file and line, post an inline review comment there — the problem, why it matters, and, where practical, a suggested fix (see the github-cli skill for `gh` invocation patterns for line-anchored review comments).
+
+Bundle these into a single GitHub review rather than posting one comment at a time. Only comment on lines that actually need a change — don't leave inline comments on code that's fine.
+
+---
+
+## Step 8 – Post a Brief Review Comment
+
+If this is on a repository I own: post one short top-level PR comment (aim for well under what Step 6 produced — a handful of lines, not a report):
+
+- One line on what the PR does and whether it solves the stated problem.
+- The 1–3 issues that matter most. If they're already covered by an inline comment, point to it instead of repeating it.
+- Overall verdict (Approve / Approve with minor suggestions / Request changes / Strongly request redesign) with one sentence of reasoning.
+
+This comment should read as a pointer into the inline comments, not a replacement for them — do not restate every inline finding here.
 
 ---
 

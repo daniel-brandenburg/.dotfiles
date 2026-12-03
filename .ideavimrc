@@ -5,8 +5,6 @@ set scrolloff=10
 set showmode
 set showcmd
 
-set VimEverywhere
-
 set ignorecase smartcase
 set incsearch
 set hlsearch
@@ -23,10 +21,8 @@ set visualbell
 "" Plugin Settings
 "" ========================================================
 
-set peekaboo
 set highlightedyank
 set nerdtree
-set easymotion
 set quickscope
 
 "" Easymotion settings
@@ -36,7 +32,6 @@ set notimeout
 "" ========================================================
 
 "" Tab navigation
-nnoremap <A-n> :tabnext<CR>
 
 "" Easy visual indentation
 vnoremap < <gv
@@ -95,9 +90,6 @@ vnoremap <C-r> r
 vmap r "_dP
 nnoremap <leader>d "_d
 vnoremap <leader>d "_d
-
-"" Jump around with easymotion
-map s <Plug>(easymotion-s)
 
 "" Open NERDTree (use q to exit)
 map <leader>es :NERDTree<CR>
@@ -159,21 +151,8 @@ map <leader>sa <action>(Annotate)
 "" Tests
 map <leader>ts <action>(ActivateUnitTestsToolWindow)
 
-"" Harpooner
-nmap <leader>h1 <action>(HarpoonerOpenFile0)
-nmap <leader>h2 <action>(HarpoonerOpenFile1)
-nmap <leader>h3 <action>(HarpoonerOpenFile2)
-nmap <leader>h4 <action>(HarpoonerOpenFile3)
-nmap <leader>h5 <action>(HarpoonerOpenFile4)
-
-nmap <leader>hs <action>(HarpoonerQuickMenu)
-nmap <leader>ha <action>(HarpoonerAddFile)
-
 "" Spelling 
 "" nmap z= <action>(SpellingPopupActionGroup)
-
-"" Views
-nmap <leader>is <action>(NavigateToImmediateWindow)
 
 "" Debugging 
 nmap <leader>ds <action>(ActivateDebugToolWindow)
@@ -196,5 +175,6 @@ endif
 nmap <leader>vf <action>(VimFindActionIdAction)
 nmap <leader>vs :e ~/.ideavimrc <CR>
 nmap <leader>vr :source ~/.ideavimrc <CR>
+
 
 

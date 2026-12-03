@@ -11,8 +11,8 @@ end
 # alias node="bun"
 # alias npm="bun"
 alias cat="bat"
-alias ls="eza --group-directories-last --all --long --header --no-user --git --icons"
-alias ld="eza --only-dirs --long --header --no-user --total-size --git-repos --icons"
+alias ls="eza --group-directories-last --all --long --header --no-user --git --icons auto"
+alias ld="eza --only-dirs --long --header --no-user --total-size --git-repos --icons auto"
 alias ff="fd"
 alias ffd="fd -t d"
 alias gff="git fuzzy pick"
@@ -76,6 +76,9 @@ fish_add_path $HOME/.flutter/bin
 # Added by get-aspire-cli.sh
 fish_add_path $HOME/.aspire/bin
 
+
+fish_add_path $HOME/.pulumi/bin
+
 # Source zoxide (autojump replacement)
 zoxide init fish --cmd cd | source
 
@@ -83,8 +86,3 @@ starship init fish | source
 
 # fzf key bindings (equivalent to `source (fzf --fish)`)
 fzf --fish | source
-
-
-
-# kimi-code
-fish_add_path -g "/home/dabr/.kimi-code/bin"
