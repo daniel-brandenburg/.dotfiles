@@ -1,50 +1,69 @@
+local parsers = {
+    "vimdoc",
+    "c",
+    "cpp",
+    "lua",
+    "python",
+    "go",
+    "gomod",
+    "gowork",
+    "gosum",
+    "bash",
+    "html",
+    "css",
+    "scss",
+    "json",
+    "json5", -- appsettings.json / launchSettings.json
+    "xml",
+    "markdown",
+    "markdown_inline",
+    "javascript",
+    "typescript",
+    "tsx",
+    "svelte",
+    "yaml",
+    "toml",
+    "dart",
+    "c_sharp",
+    "razor",
+    "sql",
+}
+
 return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
     build = ":TSUpdate",
     config = function()
-        require("nvim-treesitter.install").compilers = { "clang", "gcc" }
-        require("nvim-treesitter.install").prefer_git = true
+        -- The main branch has no `ensure_installed` or highlight module: parsers
+        -- are installed explicitly and highlighting is started per buffer.
+        local treesitter = require("nvim-treesitter")
+        treesitter.install(parsers)
 
-        -- nvim-treesitter main branch uses a new API without configs.setup()
-        vim.treesitter.language.register("markdown", "markdown")
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
+            callback = function(args)
+                local lang = vim.treesitter.language.get_lang(args.match)
+                if not lang then
+                    return
+                end
 
-        require("nvim-treesitter").setup({
-            -- A list of parser names, or "all"
-            ensure_installed = {
-                "vimdoc",
-                "c",
-                "cpp",
-                "lua",
-                "python",
-                "go",
-                "gomod",
-                "gowork",
-                "gosum",
-                "bash",
-                "html",
-                "css",
-                "scss",
-                "json",
-                "xml",
-                "markdown",
-                "javascript",
-                "typescript",
-                "tsx",
-                "svelte",
-                "yaml",
-                "toml",
-                "dart",
-            },
+                local function start()
+                    if vim.api.nvim_buf_is_valid(args.buf) then
+                        pcall(vim.treesitter.start, args.buf, lang)
+                    end
+                end
 
-            -- Install parsers synchronously (only applied to `ensure_installed`)
-            sync_install = false,
-
-            -- Automatically install missing parsers when entering buffer
-            auto_install = true,
+                -- Install missing parsers when a matching file is first opened.
+                local missing = vim.list_contains(treesitter.get_available(), lang)
+                    and not vim.list_contains(treesitter.get_installed("parsers"), lang)
+                if missing then
+                    treesitter.install(lang):await(vim.schedule_wrap(start))
+                else
+                    start()
+                end
+            end,
         })
 
-        -- Highlighting and indent are enabled by default on main branch via vim.treesitter
         -- Additional regex highlighting for markdown
         vim.api.nvim_create_autocmd("FileType", {
             pattern = "markdown",

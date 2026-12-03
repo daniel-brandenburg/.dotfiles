@@ -1,3 +1,21 @@
+-- Root on the nearest directory holding any of `markers`, falling back to the
+-- file's own directory so loose files still get a server.
+local function root_or_file_dir(markers)
+    return function(bufnr, on_dir)
+        on_dir(vim.fs.root(bufnr, { markers }) or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+    end
+end
+
+-- Root on the nearest directory holding any of `markers`, otherwise don't start.
+local function root_only(markers)
+    return function(bufnr, on_dir)
+        local root = vim.fs.root(bufnr, { markers })
+        if root then
+            on_dir(root)
+        end
+    end
+end
+
 return {
     "neovim/nvim-lspconfig",
     dependencies = {
@@ -30,16 +48,241 @@ return {
     },
 
     config = function()
-        local cmp_lsp = require("cmp_nvim_lsp")
-        local capabilities = vim.tbl_deep_extend(
-            "force",
-            {},
-            vim.lsp.protocol.make_client_capabilities(),
-            cmp_lsp.default_capabilities()
-        )
-
         require("fidget").setup({})
         require("mason").setup()
+
+        -- C# and Razor are configured by easy-dotnet (plugins/dotnet.lua, lsp/easy_dotnet.lua).
+        vim.lsp.config("*", {
+            capabilities = require("cmp_nvim_lsp").default_capabilities(),
+        })
+
+        vim.lsp.config("zls", {
+            root_markers = { { ".git", "build.zig", "zls.json" } },
+            settings = {
+                zls = {
+                    enable_inlay_hints = true,
+                    enable_snippets = true,
+                    warn_style = true,
+                },
+            },
+        })
+        vim.g.zig_fmt_parse_errors = 0
+        vim.g.zig_fmt_autosave = 0
+
+        vim.lsp.config("basedpyright", {
+            root_dir = root_or_file_dir({ "pyproject.toml", "uv.lock", ".git" }),
+            settings = {
+                basedpyright = {
+                    disableOrganizeImports = true,
+                    analysis = {
+                        typeCheckingMode = "strict",
+                        diagnosticMode = "workspace",
+                        autoImportCompletions = true,
+                        autoSearchPaths = true,
+                        useLibraryCodeForTypes = true,
+                        inlayHints = {
+                            variableTypes = true,
+                            callArgumentNames = true,
+                            functionReturnTypes = true,
+                            genericTypes = true,
+                        },
+                    },
+                },
+            },
+        })
+
+        vim.lsp.config("ruff", {
+            root_dir = root_or_file_dir({ "pyproject.toml", "ruff.toml", ".ruff.toml", "uv.lock", ".git" }),
+        })
+
+        vim.lsp.config("clangd", {
+            capabilities = {
+                offsetEncoding = { "utf-16" },
+            },
+            root_markers = {
+                { "platformio.ini", "CMakeLists.txt", "compile_commands.json", ".clangd", ".git" },
+            },
+            cmd = {
+                "clangd",
+                "--background-index",
+                "--clang-tidy",
+                "--header-insertion=iwyu",
+                "--completion-style=detailed",
+                "--function-arg-placeholders=1",
+            },
+            init_options = {
+                usePlaceholders = true,
+                completeUnimported = true,
+                clangdFileStatus = true,
+            },
+            settings = {
+                clangd = {
+                    inlayHints = {
+                        enable = true,
+                        parameterNames = true,
+                        deducedTypes = true,
+                    },
+                },
+            },
+        })
+
+        -- Enhanced Svelte configuration for SvelteKit
+        vim.lsp.config("svelte", {
+            root_dir = root_or_file_dir({
+                "svelte.config.js",
+                "svelte.config.mjs",
+                "svelte.config.cjs",
+                "package.json",
+            }),
+            settings = {
+                svelte = {
+                    plugin = {
+                        svelte = {
+                            enable = true,
+                            compilerWarnings = {
+                                ["a11y-accesskey"] = "ignore",
+                                ["a11y-incorrect-aria-attribute-type"] = "ignore",
+                                ["a11y-unknown-aria-attribute"] = "ignore",
+                                ["a11y-hidden"] = "ignore",
+                                ["a11y-misplaced-role"] = "ignore",
+                                ["a11y-unknown-role"] = "ignore",
+                                ["a11y-no-abstract-role"] = "ignore",
+                                ["a11y-no-redundant-roles"] = "ignore",
+                                ["a11y-role-has-required-aria-props"] = "ignore",
+                                ["a11y-aria-props"] = "ignore",
+                                ["a11y-no-interactive-element-to-noninteractive-role"] = "ignore",
+                                ["a11y-positive-tabindex"] = "ignore",
+                                ["a11y-invalid-attribute"] = "ignore",
+                                ["a11y-missing-attribute"] = "ignore",
+                                ["a11y-img-redundant-alt"] = "ignore",
+                                ["a11y-label-has-associated-control"] = "ignore",
+                                ["a11y-media-has-caption"] = "ignore",
+                                ["a11y-distracting-elements"] = "ignore",
+                                ["a11y-structure"] = "ignore",
+                                ["a11y-mouse-events-have-key-events"] = "ignore",
+                                ["a11y-missing-content"] = "ignore",
+                            },
+                        },
+                        html = {
+                            enable = true,
+                            completions = {
+                                emmet = true,
+                            },
+                        },
+                        css = {
+                            enable = true,
+                            globals = true,
+                            completions = {
+                                emmet = true,
+                            },
+                        },
+                        typescript = {
+                            enable = true,
+                            diagnostics = { enable = true },
+                            hover = { enable = true },
+                            completions = { enable = true },
+                            codeActions = { enable = true },
+                            selectionRange = { enable = true },
+                            signatureHelp = { enable = true },
+                            semanticTokens = { enable = true },
+                        },
+                    },
+                },
+            },
+        })
+
+        -- TypeScript configuration optimized for SvelteKit
+        local ts_inlay_hints = {
+            includeInlayParameterNameHints = "all",
+            includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+            includeInlayFunctionParameterTypeHints = true,
+            includeInlayVariableTypeHints = true,
+            includeInlayPropertyDeclarationTypeHints = true,
+            includeInlayFunctionLikeReturnTypeHints = true,
+            includeInlayEnumMemberValueHints = true,
+        }
+        local ts_config = {
+            root_dir = root_or_file_dir({ "package.json", "tsconfig.json", "jsconfig.json" }),
+            filetypes = {
+                "javascript",
+                "javascriptreact",
+                "javascript.jsx",
+                "typescript",
+                "typescriptreact",
+                "typescript.tsx",
+            },
+            settings = {
+                typescript = { inlayHints = ts_inlay_hints },
+                javascript = { inlayHints = ts_inlay_hints },
+            },
+        }
+        local vue_plugin = "/usr/local/lib/node_modules/@vue/typescript-plugin"
+        if vim.uv.fs_stat(vue_plugin) then
+            ts_config.init_options = {
+                plugins = {
+                    {
+                        name = "@vue/typescript-plugin",
+                        location = vue_plugin,
+                        languages = { "javascript", "typescript", "vue" },
+                    },
+                },
+            }
+        end
+        vim.lsp.config("ts_ls", ts_config)
+
+        vim.lsp.config("eslint", {
+            root_dir = root_only({
+                ".eslintrc",
+                ".eslintrc.js",
+                ".eslintrc.cjs",
+                ".eslintrc.yaml",
+                ".eslintrc.yml",
+                ".eslintrc.json",
+                "eslint.config.js",
+                "package.json",
+            }),
+            filetypes = {
+                "javascript",
+                "javascriptreact",
+                "typescript",
+                "typescriptreact",
+                "svelte",
+            },
+            settings = {
+                codeAction = {
+                    disableRuleComment = {
+                        enable = true,
+                        location = "separateLine",
+                    },
+                    showDocumentation = {
+                        enable = true,
+                    },
+                },
+                codeActionOnSave = {
+                    enable = false,
+                    mode = "all",
+                },
+                experimental = {
+                    useFlatConfig = false,
+                },
+                format = true,
+                nodePath = "",
+                onIgnoredFiles = "off",
+                packageManager = "npm",
+                problems = {
+                    shortenToSingleLine = false,
+                },
+                quiet = false,
+                rulesCustomizations = {},
+                run = "onType",
+                useESLintClass = false,
+                validate = "on",
+                workingDirectory = {
+                    mode = "location",
+                },
+            },
+        })
+
         require("mason-lspconfig").setup({
             ensure_installed = {
                 "lua_ls",
@@ -48,308 +291,11 @@ return {
                 "basedpyright",
                 "ruff",
                 "clangd",
+                "html", -- used by easy-dotnet for the markup in Razor files
                 -- "svelte"
             },
-
-            handlers = {
-                function(server_name) -- default handler (optional)
-                    require("lspconfig")[server_name].setup({
-                        capabilities = capabilities,
-                    })
-                end,
-
-                zls = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.zls.setup({
-                        root_dir = lspconfig.util.root_pattern(".git", "build.zig", "zls.json"),
-                        settings = {
-                            zls = {
-                                enable_inlay_hints = true,
-                                enable_snippets = true,
-                                warn_style = true,
-                            },
-                        },
-                    })
-                    vim.g.zig_fmt_parse_errors = 0
-                    vim.g.zig_fmt_autosave = 0
-                end,
-
-                basedpyright = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.basedpyright.setup({
-                        capabilities = capabilities,
-                        root_dir = function(fname)
-                            return lspconfig.util.root_pattern("pyproject.toml", "uv.lock", ".git")(fname)
-                                or vim.fs.dirname(fname)
-                        end,
-                        single_file_support = true,
-                        settings = {
-                            basedpyright = {
-                                disableOrganizeImports = true,
-                                analysis = {
-                                    typeCheckingMode = "strict",
-                                    diagnosticMode = "workspace",
-                                    autoImportCompletions = true,
-                                    autoSearchPaths = true,
-                                    useLibraryCodeForTypes = true,
-                                    inlayHints = {
-                                        variableTypes = true,
-                                        callArgumentNames = true,
-                                        functionReturnTypes = true,
-                                        genericTypes = true,
-                                    },
-                                },
-                            },
-                        },
-                    })
-                end,
-
-                ruff = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.ruff.setup({
-                        capabilities = capabilities,
-                        root_dir = function(fname)
-                            return lspconfig.util.root_pattern("pyproject.toml", "ruff.toml", ".ruff.toml", "uv.lock", ".git")(fname)
-                                or vim.fs.dirname(fname)
-                        end,
-                        single_file_support = true,
-                        on_attach = function(client, _)
-                            client.server_capabilities.hoverProvider = false
-                            client.server_capabilities.documentFormattingProvider = false
-                            client.server_capabilities.documentRangeFormattingProvider = false
-                        end,
-                    })
-                end,
-
-                lua_ls = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.lua_ls.setup({
-                        capabilities = capabilities,
-                    })
-                end,
-
-                clangd = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.clangd.setup({
-                        capabilities = vim.tbl_deep_extend("force", capabilities, {
-                            offsetEncoding = { "utf-16" },
-                        }),
-                        root_dir = lspconfig.util.root_pattern(
-                            "platformio.ini",
-                            "CMakeLists.txt",
-                            "compile_commands.json",
-                            ".clangd",
-                            ".git"
-                        ),
-                        cmd = {
-                            "clangd",
-                            "--background-index",
-                            "--clang-tidy",
-                            "--header-insertion=iwyu",
-                            "--completion-style=detailed",
-                            "--function-arg-placeholders",
-                        },
-                        init_options = {
-                            usePlaceholders = true,
-                            completeUnimported = true,
-                            clangdFileStatus = true,
-                        },
-                        settings = {
-                            clangd = {
-                                inlayHints = {
-                                    enable = true,
-                                    parameterNames = true,
-                                    deducedTypes = true,
-                                },
-                            },
-                        },
-                        on_attach = function(client, _)
-                            -- Let clang-format via conform handle formatting
-                            client.server_capabilities.documentFormattingProvider = false
-                            client.server_capabilities.documentRangeFormattingProvider = false
-                        end,
-                    })
-                end,
-
-                -- Enhanced Svelte configuration for SvelteKit
-                svelte = function()
-                    require("lspconfig").svelte.setup({
-                        capabilities = capabilities,
-                        root_dir = require("lspconfig").util.root_pattern("svelte.config.js", "svelte.config.mjs",
-                            "svelte.config.cjs", "package.json"),
-                        settings = {
-                            svelte = {
-                                plugin = {
-                                    svelte = {
-                                        enable = true,
-                                        compilerWarnings = {
-                                            ["a11y-accesskey"] = "ignore",
-                                            ["a11y-incorrect-aria-attribute-type"] = "ignore",
-                                            ["a11y-unknown-aria-attribute"] = "ignore",
-                                            ["a11y-hidden"] = "ignore",
-                                            ["a11y-misplaced-role"] = "ignore",
-                                            ["a11y-unknown-role"] = "ignore",
-                                            ["a11y-no-abstract-role"] = "ignore",
-                                            ["a11y-no-redundant-roles"] = "ignore",
-                                            ["a11y-role-has-required-aria-props"] = "ignore",
-                                            ["a11y-aria-props"] = "ignore",
-                                            ["a11y-no-interactive-element-to-noninteractive-role"] = "ignore",
-                                            ["a11y-positive-tabindex"] = "ignore",
-                                            ["a11y-invalid-attribute"] = "ignore",
-                                            ["a11y-missing-attribute"] = "ignore",
-                                            ["a11y-img-redundant-alt"] = "ignore",
-                                            ["a11y-label-has-associated-control"] = "ignore",
-                                            ["a11y-media-has-caption"] = "ignore",
-                                            ["a11y-distracting-elements"] = "ignore",
-                                            ["a11y-structure"] = "ignore",
-                                            ["a11y-mouse-events-have-key-events"] = "ignore",
-                                            ["a11y-missing-content"] = "ignore",
-                                        },
-                                    },
-                                    html = {
-                                        enable = true,
-                                        completions = {
-                                            emmet = true,
-                                        },
-                                    },
-                                    css = {
-                                        enable = true,
-                                        globals = true,
-                                        completions = {
-                                            emmet = true,
-                                        },
-                                    },
-                                    typescript = {
-                                        enable = true,
-                                        diagnostics = { enable = true },
-                                        hover = { enable = true },
-                                        completions = { enable = true },
-                                        codeActions = { enable = true },
-                                        selectionRange = { enable = true },
-                                        signatureHelp = { enable = true },
-                                        semanticTokens = { enable = true },
-                                    },
-                                },
-                            },
-                        },
-                        on_attach = function(client, bufnr)
-                            -- Disable formatting for Svelte files, let Prettier handle it
-                            client.server_capabilities.documentFormattingProvider = false
-                            client.server_capabilities.documentRangeFormattingProvider = false
-                        end,
-                    })
-                end,
-
-                -- TypeScript configuration optimized for SvelteKit
-                ts_ls = function()
-                    require("lspconfig").ts_ls.setup({
-                        capabilities = capabilities,
-                        root_dir = require("lspconfig").util.root_pattern("package.json", "tsconfig.json",
-                            "jsconfig.json"),
-                        init_options = {
-                            plugins = {
-                                {
-                                    name = "@vue/typescript-plugin",
-                                    location = "/usr/local/lib/node_modules/@vue/typescript-plugin",
-                                    languages = { "javascript", "typescript", "vue" },
-                                },
-                            },
-                        },
-                        filetypes = {
-                            "javascript",
-                            "javascriptreact",
-                            "javascript.jsx",
-                            "typescript",
-                            "typescriptreact",
-                            "typescript.tsx",
-                        },
-                        settings = {
-                            typescript = {
-                                inlayHints = {
-                                    includeInlayParameterNameHints = "all",
-                                    includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-                                    includeInlayFunctionParameterTypeHints = true,
-                                    includeInlayVariableTypeHints = true,
-                                    includeInlayPropertyDeclarationTypeHints = true,
-                                    includeInlayFunctionLikeReturnTypeHints = true,
-                                    includeInlayEnumMemberValueHints = true,
-                                },
-                            },
-                            javascript = {
-                                inlayHints = {
-                                    includeInlayParameterNameHints = "all",
-                                    includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-                                    includeInlayFunctionParameterTypeHints = true,
-                                    includeInlayVariableTypeHints = true,
-                                    includeInlayPropertyDeclarationTypeHints = true,
-                                    includeInlayFunctionLikeReturnTypeHints = true,
-                                    includeInlayEnumMemberValueHints = true,
-                                },
-                            },
-                        },
-                        on_attach = function(client, bufnr)
-                            -- Disable formatting for TS files, let Prettier handle it
-                            client.server_capabilities.documentFormattingProvider = false
-                            client.server_capabilities.documentRangeFormattingProvider = false
-                        end,
-                    })
-                end,
-
-                eslint = function()
-                    require("lspconfig").eslint.setup({
-                        capabilities = capabilities,
-                        root_dir = require("lspconfig").util.root_pattern(
-                            ".eslintrc",
-                            ".eslintrc.js",
-                            ".eslintrc.cjs",
-                            ".eslintrc.yaml",
-                            ".eslintrc.yml",
-                            ".eslintrc.json",
-                            "eslint.config.js",
-                            "package.json"
-                        ),
-                        settings = {
-                            codeAction = {
-                                disableRuleComment = {
-                                    enable = true,
-                                    location = "separateLine"
-                                },
-                                showDocumentation = {
-                                    enable = true
-                                }
-                            },
-                            codeActionOnSave = {
-                                enable = false,
-                                mode = "all"
-                            },
-                            experimental = {
-                                useFlatConfig = false
-                            },
-                            format = true,
-                            nodePath = "",
-                            onIgnoredFiles = "off",
-                            packageManager = "npm",
-                            problems = {
-                                shortenToSingleLine = false
-                            },
-                            quiet = false,
-                            rulesCustomizations = {},
-                            run = "onType",
-                            useESLintClass = false,
-                            validate = "on",
-                            workingDirectory = {
-                                mode = "location"
-                            }
-                        },
-                        filetypes = {
-                            "javascript",
-                            "javascriptreact",
-                            "typescript",
-                            "typescriptreact",
-                            "svelte"
-                        },
-                    })
-                end,
+            automatic_enable = {
+                exclude = { "html" },
             },
         })
 
@@ -365,8 +311,18 @@ return {
             },
         })
 
+        -- Formatting for these is left to conform (prettier, clang-format, ruff_format).
+        local no_formatting = {
+            documentFormattingProvider = false,
+            documentRangeFormattingProvider = false,
+        }
+
         local servers = {
             bashls = true,
+            clangd = { server_capabilities = no_formatting },
+            svelte = { server_capabilities = no_formatting },
+            ts_ls = { server_capabilities = no_formatting },
+            ruff = { server_capabilities = vim.tbl_extend("force", no_formatting, { hoverProvider = false }) },
         }
 
         vim.api.nvim_create_autocmd("LspAttach", {
@@ -381,20 +337,20 @@ return {
 
                 local builtin = require("telescope.builtin")
 
-                vim.opt_local.omnifunc = "v:lua.vim.lsp.omnifunc"
-                vim.keymap.set("n", "gd", builtin.lsp_definitions, { buffer = 0 })
-                vim.keymap.set("n", "gi", builtin.lsp_implementations, { buffer = 0 })
-                vim.keymap.set("n", "gs", builtin.lsp_document_symbols, { buffer = 0 })
-                vim.keymap.set("n", "gS", builtin.lsp_workspace_symbols, { buffer = 0 })
-                vim.keymap.set("n", "gu", builtin.lsp_references, { buffer = 0 })
-                vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = 0 })
-                vim.keymap.set("n", "gy", vim.lsp.buf.type_definition, { buffer = 0 })
-                vim.keymap.set("n", "K", vim.lsp.buf.hover, { buffer = 0 })
-                vim.keymap.set({ "n", "i" }, "<C-k>", vim.lsp.buf.signature_help, { buffer = 0, desc = "Signature Help" })
+                vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
+                vim.keymap.set("n", "gd", builtin.lsp_definitions, { buffer = bufnr })
+                vim.keymap.set("n", "gi", builtin.lsp_implementations, { buffer = bufnr })
+                vim.keymap.set("n", "gs", builtin.lsp_document_symbols, { buffer = bufnr })
+                vim.keymap.set("n", "gS", builtin.lsp_workspace_symbols, { buffer = bufnr })
+                vim.keymap.set("n", "gu", builtin.lsp_references, { buffer = bufnr })
+                vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = bufnr })
+                vim.keymap.set("n", "gy", vim.lsp.buf.type_definition, { buffer = bufnr })
+                vim.keymap.set("n", "K", vim.lsp.buf.hover, { buffer = bufnr })
+                vim.keymap.set({ "n", "i" }, "<C-k>", vim.lsp.buf.signature_help, { buffer = bufnr, desc = "Signature Help" })
 
-                vim.keymap.set("n", "<space>cr", vim.lsp.buf.rename, { buffer = 0 })
-                vim.keymap.set({ "n", "v" }, "<space>ca", vim.lsp.buf.code_action, { buffer = 0 })
-                vim.keymap.set("x", "<space>ca", vim.lsp.buf.code_action, { buffer = 0 })
+                vim.keymap.set("n", "<space>cr", vim.lsp.buf.rename, { buffer = bufnr })
+                vim.keymap.set({ "n", "v" }, "<space>ca", vim.lsp.buf.code_action, { buffer = bufnr })
+                vim.keymap.set("x", "<space>ca", vim.lsp.buf.code_action, { buffer = bufnr })
 
                 -- Override server capabilities
                 if settings.server_capabilities then
@@ -422,7 +378,7 @@ return {
                 local uri = vim.uri_from_fname(name)
                 for _, client in ipairs(vim.lsp.get_clients({ bufnr = args.buf })) do
                     if client:supports_method("workspace/didChangeWatchedFiles") then
-                        client.notify("workspace/didChangeWatchedFiles", {
+                        client:notify("workspace/didChangeWatchedFiles", {
                             changes = {
                                 {
                                     uri = uri,

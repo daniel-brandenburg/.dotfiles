@@ -6,6 +6,7 @@ return {
 			"fredrikaverpil/neotest-golang",
 			"nvim-neotest/neotest-python",
 			"sidlatau/neotest-dart",
+			"GustavEikaas/easy-dotnet.nvim",
 			"nvim-neotest/nvim-nio",
 			"nvim-lua/plenary.nvim",
 			"antoinemadec/FixCursorHold.nvim",
@@ -22,6 +23,7 @@ return {
 						command = "flutter",
 						use_lsp = true,
 					}),
+					require("easy-dotnet.neotest"),
 				},
 			})
 

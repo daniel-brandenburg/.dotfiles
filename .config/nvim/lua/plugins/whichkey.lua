@@ -23,6 +23,7 @@ return {
 			{ "<leader>t", group = "tests" }, -- group
 			{ "<leader>x", group = "diagnostics" }, -- group
 			{ "<leader>F", group = "flutter" }, -- group
+			{ "<leader>n", group = ".NET" }, -- group
 			{
 				mode = { "n", "v", "i", "x" },
 				{ "<ESC>", hidden = true },
