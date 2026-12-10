@@ -18,6 +18,7 @@ return {
 		local wk = require("which-key")
 		wk.add({
 			{ "<leader>f", group = "find" }, -- group
+			{ "<leader>g", group = "git" }, -- group
 			{ "<leader>h", group = "harpoon" }, -- group
 			{ "<leader>c", group = "actions" }, -- group
 			{ "<leader>t", group = "tests" }, -- group
