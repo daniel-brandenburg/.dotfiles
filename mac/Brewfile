@@ -33,6 +33,8 @@ brew "kdoctor" # checks a Kotlin Multiplatform setup
 cask "intellij-idea"
 cask "android-studio"
 cask "android-commandlinetools"
+# cask "rider" # .NET IDE
+# cask "clion" # C / C++ IDE
 
 # --- Xcode (sign in to the App Store first) ---
 brew "mas"

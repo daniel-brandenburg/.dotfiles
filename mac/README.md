@@ -45,7 +45,9 @@ Terminal > Keyboard, set the Option key so that left Option sends Alt.
 - **Xcode:** open it once and accept the license, then
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - **Android:** open Android Studio once and let the setup wizard install the SDK
-  in `~/Library/Android/sdk`. Add the command-line tools in its SDK Manager.
+  (adb, emulator, build tools) in `~/Library/Android/sdk`. Add the command-line
+  tools in its SDK Manager too: until then `sdkmanager` is Homebrew's, which
+  installs into its own folder unless you pass `--sdk_root=$ANDROID_HOME`.
 - **Kotlin / Compose:** install the "Kotlin Multiplatform" plugin in IntelliJ
   IDEA or Android Studio, then run `kdoctor`. Add the IdeaVim plugin to pick up
   `.ideavimrc`.
@@ -72,8 +74,8 @@ This repo is public, so move these directly (1Password or a drive):
 
 ## Left out on purpose
 
-- **Node.** Without it Neovim has no TypeScript, Svelte, ESLint, Prettier or
-  Razor HTML support. To get it back: `brew install node`.
+- **Node.** Without it Neovim has no TypeScript, ESLint, Prettier or Razor HTML
+  support. To get it back: `brew install node`.
 - **Flutter, Docker Desktop, Obsidian, JetBrains Toolbox.** Docker command-line
   tools are commented out at the bottom of the `Brewfile`.
 - **Starship.** Uncomment it in the `Brewfile` if you want the prompt.

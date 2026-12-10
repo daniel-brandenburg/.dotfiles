@@ -20,7 +20,6 @@ local parsers = {
     "javascript",
     "typescript",
     "tsx",
-    "svelte",
     "yaml",
     "toml",
     "dart",

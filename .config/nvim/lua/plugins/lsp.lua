@@ -57,7 +57,6 @@ return {
         require("fidget").setup({})
         require("mason").setup()
         install_tools({
-            "svelte-language-server",
             "eslint-lsp",
             "prettier",
             "clang-format",
@@ -140,72 +139,7 @@ return {
             },
         })
 
-        -- Enhanced Svelte configuration for SvelteKit
-        vim.lsp.config("svelte", {
-            root_dir = root_or_file_dir({
-                "svelte.config.js",
-                "svelte.config.mjs",
-                "svelte.config.cjs",
-                "package.json",
-            }),
-            settings = {
-                svelte = {
-                    plugin = {
-                        svelte = {
-                            enable = true,
-                            compilerWarnings = {
-                                ["a11y-accesskey"] = "ignore",
-                                ["a11y-incorrect-aria-attribute-type"] = "ignore",
-                                ["a11y-unknown-aria-attribute"] = "ignore",
-                                ["a11y-hidden"] = "ignore",
-                                ["a11y-misplaced-role"] = "ignore",
-                                ["a11y-unknown-role"] = "ignore",
-                                ["a11y-no-abstract-role"] = "ignore",
-                                ["a11y-no-redundant-roles"] = "ignore",
-                                ["a11y-role-has-required-aria-props"] = "ignore",
-                                ["a11y-aria-props"] = "ignore",
-                                ["a11y-no-interactive-element-to-noninteractive-role"] = "ignore",
-                                ["a11y-positive-tabindex"] = "ignore",
-                                ["a11y-invalid-attribute"] = "ignore",
-                                ["a11y-missing-attribute"] = "ignore",
-                                ["a11y-img-redundant-alt"] = "ignore",
-                                ["a11y-label-has-associated-control"] = "ignore",
-                                ["a11y-media-has-caption"] = "ignore",
-                                ["a11y-distracting-elements"] = "ignore",
-                                ["a11y-structure"] = "ignore",
-                                ["a11y-mouse-events-have-key-events"] = "ignore",
-                                ["a11y-missing-content"] = "ignore",
-                            },
-                        },
-                        html = {
-                            enable = true,
-                            completions = {
-                                emmet = true,
-                            },
-                        },
-                        css = {
-                            enable = true,
-                            globals = true,
-                            completions = {
-                                emmet = true,
-                            },
-                        },
-                        typescript = {
-                            enable = true,
-                            diagnostics = { enable = true },
-                            hover = { enable = true },
-                            completions = { enable = true },
-                            codeActions = { enable = true },
-                            selectionRange = { enable = true },
-                            signatureHelp = { enable = true },
-                            semanticTokens = { enable = true },
-                        },
-                    },
-                },
-            },
-        })
-
-        -- TypeScript configuration optimized for SvelteKit
+        -- TypeScript
         local ts_inlay_hints = {
             includeInlayParameterNameHints = "all",
             includeInlayParameterNameHintsWhenArgumentMatchesName = false,
@@ -260,7 +194,6 @@ return {
                 "javascriptreact",
                 "typescript",
                 "typescriptreact",
-                "svelte",
             },
             settings = {
                 codeAction = {
@@ -331,7 +264,6 @@ return {
         local servers = {
             bashls = true,
             clangd = { server_capabilities = no_formatting },
-            svelte = { server_capabilities = no_formatting },
             ts_ls = { server_capabilities = no_formatting },
             ruff = { server_capabilities = vim.tbl_extend("force", no_formatting, { hoverProvider = false }) },
         }
