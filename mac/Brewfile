@@ -1,0 +1,54 @@
+# Everything Homebrew installs on the Mac. mac/setup.sh runs this, or:
+#   brew bundle --file ~/.dotfiles/mac/Brewfile
+# See mac/README.md for the few things installed by hand.
+
+# --- shell and command line ---
+brew "fish"
+brew "neovim"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "zoxide"
+brew "eza"
+brew "bat"
+brew "procs"
+brew "fastfetch"
+brew "lazygit"
+brew "lazysql"
+brew "superfile" # the command is `spf`
+brew "gh"
+brew "transmission-cli"
+# brew "starship" # prompt; fish picks it up once installed
+
+# --- languages and build tools ---
+brew "go"
+brew "uv"
+brew "zig"
+brew "tree-sitter-cli" # nvim-treesitter needs this, not the `tree-sitter` library
+
+# --- JVM, Kotlin / Compose, Android ---
+cask "temurin@25"
+brew "kotlin"
+brew "kdoctor" # checks a Kotlin Multiplatform setup
+cask "intellij-idea"
+cask "android-studio"
+cask "android-commandlinetools"
+
+# --- Xcode (sign in to the App Store first) ---
+brew "mas"
+mas "Xcode", id: 497799835
+
+# --- apps ---
+cask "ghostty"
+cask "nikitabobko/tap/aerospace", trusted: true
+cask "1password"
+cask "brave-browser"
+cask "google-chrome"
+cask "visual-studio-code"
+cask "font-jetbrains-mono-nerd-font"
+
+# --- Docker (left out; these need an engine such as colima) ---
+# brew "colima"
+# brew "docker"
+# brew "docker-compose"
+# brew "lazydocker"

@@ -23,6 +23,7 @@
           - github-cli
           
           - zig
+          - lldb # lldb-dap, for debugging C, C++ and Zig from Neovim
 
           - starship
           - wezterm
@@ -102,8 +103,7 @@
         - .config/fastfetch
         - .wezterm.lua
         - .ideavimrc
-        - .profile
-        - .starship.toml
+        - .config/starship.toml
 
     # - name: Set VLC as default for all video MIME types
     #   command: xdg-mime default vlc.desktop {{ item }}

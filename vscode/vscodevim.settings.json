@@ -19,6 +19,24 @@
     {
       "before": [
         "<leader>",
+        "j"
+      ],
+      "commands": [
+        "editor.action.moveLinesDownAction"
+      ]
+    },
+    {
+      "before": [
+        "<leader>",
+        "k"
+      ],
+      "commands": [
+        "editor.action.moveLinesUpAction"
+      ]
+    },
+    {
+      "before": [
+        "<leader>",
         "\\"
       ],
       "commands": [
@@ -319,6 +337,24 @@
   ],
 
   "vim.visualModeKeyBindingsNonRecursive": [
+    {
+      "before": [
+        "<leader>",
+        "j"
+      ],
+      "commands": [
+        "editor.action.moveLinesDownAction"
+      ]
+    },
+    {
+      "before": [
+        "<leader>",
+        "k"
+      ],
+      "commands": [
+        "editor.action.moveLinesUpAction"
+      ]
+    },
     {
       "before": [
         "<leader>",

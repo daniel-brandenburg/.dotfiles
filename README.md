@@ -19,8 +19,8 @@ install 1password
 ```
 sudo pacman-mirrors -f
 sudo rm /var/lib/pacman/sync/*
-sudo pacman-key –init
-sudo pacman-key –populate archlinux manjaro
+sudo pacman-key --init
+sudo pacman-key --populate archlinux manjaro
 sudo pacman -Syy
 
 sudo pacman -S ansible
@@ -39,3 +39,7 @@ To add a new dotfile: add its path to the `loop` list in that task, then re-run:
 ```
 ansible-playbook ~/.dotfiles/.config/ansible/home.yaml --ask-become-pass
 ```
+
+## macOS
+
+See [mac/README.md](mac/README.md). The steps above are for the Arch/Manjaro machine.

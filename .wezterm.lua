@@ -67,7 +67,7 @@ config.keys = {
     { key = "j", mods = "LEADER",      action = act.ActivatePaneDirection("Down") },
     { key = "k", mods = "LEADER",      action = act.ActivatePaneDirection("Up") },
     { key = "l", mods = "LEADER",      action = act.ActivatePaneDirection("Right") },
-    { key = "q", mods = "LEADER",      action = act.CloseCurrentPane { confirm = true } },
+    { key = "x", mods = "LEADER",      action = act.CloseCurrentPane { confirm = true } },
     { key = "z", mods = "LEADER",      action = act.TogglePaneZoomState },
     { key = "o", mods = "LEADER",      action = act.RotatePanes "Clockwise" },
     -- We can make separate keybindings for resizing panes
@@ -79,7 +79,7 @@ config.keys = {
     { key = "t", mods = "LEADER",      action = act.SpawnTab("CurrentPaneDomain") },
     { key = "[", mods = "LEADER",      action = act.ActivateTabRelative(-1) },
     { key = "]", mods = "LEADER",      action = act.ActivateTabRelative(1) },
-    { key = "n", mods = "LEADER",      action = act.ShowTabNavigator },
+    { key = "T", mods = "LEADER",      action = act.ShowTabNavigator },
     {
         key = "n",
         mods = "LEADER",
@@ -126,7 +126,7 @@ config.keys = {
     { key = "w", mods = "LEADER",       action = act.ShowLauncher },
 
 }
--- I can use the tab navigator (LDR t), but I also want to quickly navigate tabs with index
+-- I can use the tab navigator (LDR T), but I also want to quickly navigate tabs with index
 for i = 1, 9 do
     table.insert(config.keys, {
         key = tostring(i),

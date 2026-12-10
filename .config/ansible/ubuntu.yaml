@@ -44,5 +44,5 @@
         - .wezterm.lua
         - .ideavimrc
         - .profile
-        - starship.toml
+        - .config/starship.toml
 

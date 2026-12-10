@@ -56,7 +56,7 @@ disabled = true
 
 [[battery.display]]  # "bold green" style when capacity is between 10% and 30%
 threshold = 80
-style = "bold green"
+style = "bold red"
 disabled = true
 
 # Prompt: optional param 1
@@ -69,7 +69,7 @@ disabled = true
 # Prompt: param 2 └─
 [character]
 success_symbol = " [╰─λ](bold green)"
-error_symbol = " [×](bold red)"
+error_symbol = " [×](bold green)"
 
 # SYMBOLS
 [status]

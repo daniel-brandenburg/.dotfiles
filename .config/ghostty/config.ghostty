@@ -1,0 +1,60 @@
+# Ghostty on macOS. Keys follow .wezterm.lua, with Ctrl+A as the leader.
+# `ghostty +list-keybinds` shows what is bound.
+
+command = /opt/homebrew/bin/fish
+theme = Catppuccin Mocha
+confirm-close-surface = always
+
+# Left Option is Alt, right Option types special characters (as WezTerm does)
+macos-option-as-alt = left
+
+# Ctrl+A twice sends a real Ctrl+A
+keybind = ctrl+a>ctrl+a=text:\x01
+keybind = ctrl+shift+a=toggle_command_palette
+keybind = ctrl+a>w=toggle_command_palette
+
+# Panes
+keybind = ctrl+a>s=new_split:down
+keybind = ctrl+a>v=new_split:right
+keybind = ctrl+a>h=goto_split:left
+keybind = ctrl+a>j=goto_split:down
+keybind = ctrl+a>k=goto_split:up
+keybind = ctrl+a>l=goto_split:right
+keybind = ctrl+a>x=close_surface
+keybind = ctrl+a>z=toggle_split_zoom
+keybind = ctrl+a>shift+r=activate_key_table:resize
+
+keybind = resize/h=resize_split:left,10
+keybind = resize/j=resize_split:down,10
+keybind = resize/k=resize_split:up,10
+keybind = resize/l=resize_split:right,10
+keybind = resize/escape=deactivate_key_table
+keybind = resize/enter=deactivate_key_table
+keybind = resize/catch_all=ignore
+
+# Tabs
+keybind = ctrl+a>t=new_tab
+keybind = ctrl+a>q=close_tab
+keybind = ctrl+a>n=prompt_tab_title
+keybind = ctrl+a>bracket_left=previous_tab
+keybind = ctrl+a>bracket_right=next_tab
+keybind = ctrl+a>shift+bracket_left=move_tab:-1
+keybind = ctrl+a>shift+bracket_right=move_tab:1
+keybind = ctrl+a>m=activate_key_table:move_tab
+keybind = ctrl+a>digit_1=goto_tab:1
+keybind = ctrl+a>digit_2=goto_tab:2
+keybind = ctrl+a>digit_3=goto_tab:3
+keybind = ctrl+a>digit_4=goto_tab:4
+keybind = ctrl+a>digit_5=goto_tab:5
+keybind = ctrl+a>digit_6=goto_tab:6
+keybind = ctrl+a>digit_7=goto_tab:7
+keybind = ctrl+a>digit_8=goto_tab:8
+keybind = ctrl+a>digit_9=goto_tab:9
+
+keybind = move_tab/h=move_tab:-1
+keybind = move_tab/j=move_tab:-1
+keybind = move_tab/k=move_tab:1
+keybind = move_tab/l=move_tab:1
+keybind = move_tab/escape=deactivate_key_table
+keybind = move_tab/enter=deactivate_key_table
+keybind = move_tab/catch_all=ignore

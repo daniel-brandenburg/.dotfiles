@@ -1,0 +1,113 @@
+# AeroSpace, following the Sway keys on the Linux machine, with Option (alt)
+# where Sway uses Super. Docs: https://nikitabobko.github.io/AeroSpace/guide
+#
+# Not carried over from Sway: the launcher (use Spotlight), clipboard history,
+# the window switcher, the screenshot and shutdown modes, scratchpad, focus
+# parent, and toggling focus between floating and tiled windows. Arrow keys are
+# left alone outside resize mode so that Option+arrow keeps jumping by word.
+
+config-version = 2
+start-at-login = true
+
+# Off so that `split` works as it does in Sway
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = false
+
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+accordion-padding = 30
+persistent-workspaces = []
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+key-mapping.preset = 'qwerty'
+
+gaps.inner.horizontal = 1
+gaps.inner.vertical = 1
+gaps.outer.left = 0
+gaps.outer.right = 0
+gaps.outer.top = 0
+gaps.outer.bottom = 0
+
+on-window-detected = [
+    # Rex reports its title bar buttons as disabled, so AeroSpace floats it:
+    # https://github.com/nikitabobko/AeroSpace/issues/2427
+    { if = 'test %{app-bundle-id} = com.superlogical.rex', run = 'layout tiling' },
+    # Ghostty's native tabs look like separate windows to AeroSpace:
+    # https://ghostty.org/docs/help/macos-tiling-wms
+    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = 'layout tiling' },
+]
+
+[mode.main.binding]
+# Terminals
+alt-enter = '''exec-and-forget osascript -e '
+tell application "Ghostty"
+    new window
+end tell'
+'''
+alt-shift-enter = 'exec-and-forget open -a Rex'
+
+alt-shift-q = 'close'
+alt-shift-c = 'reload-config'
+
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+
+alt-shift-h = 'move left'
+alt-shift-j = 'move down'
+alt-shift-k = 'move up'
+alt-shift-l = 'move right'
+
+# Send the workspace to another monitor (Sway: Super+Alt+h/j/k/l)
+ctrl-alt-h = 'move-workspace-to-monitor left'
+ctrl-alt-j = 'move-workspace-to-monitor down'
+ctrl-alt-k = 'move-workspace-to-monitor up'
+ctrl-alt-l = 'move-workspace-to-monitor right'
+
+alt-b = 'split horizontal'
+alt-s = 'layout v_accordion'               # Sway: stacking
+alt-w = 'layout h_accordion'               # Sway: tabbed
+alt-e = 'layout tiles horizontal vertical' # Sway: toggle split
+alt-f = 'fullscreen'
+alt-shift-space = 'layout floating tiling'
+alt-r = 'mode resize'
+
+alt-tab = 'workspace-back-and-forth'
+
+alt-1 = 'workspace 1'
+alt-2 = 'workspace 2'
+alt-3 = 'workspace 3'
+alt-4 = 'workspace 4'
+alt-5 = 'workspace 5'
+alt-6 = 'workspace 6'
+alt-7 = 'workspace 7'
+alt-8 = 'workspace 8'
+alt-9 = 'workspace 9'
+alt-0 = 'workspace 10'
+
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'
+alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-0 = 'move-node-to-workspace 10'
+
+[mode.resize.binding]
+h = 'resize width -10'
+j = 'resize height +10'
+k = 'resize height -10'
+l = 'resize width +10'
+left = 'resize width -10'
+down = 'resize height +10'
+up = 'resize height -10'
+right = 'resize width +10'
+shift-h = 'resize width -50'
+shift-j = 'resize height +50'
+shift-k = 'resize height -50'
+shift-l = 'resize width +50'
+enter = 'mode main'
+esc = 'mode main'

@@ -139,7 +139,7 @@ map <leader>cr <action>(RenameElement)
 map <leader>re <action>(ExtractMethod)
 map <leader>rv <action>(IntroduceVariable)
 map <leader>rf <action>(IntroduceField)
-map <leader>rs <action>(ChangeSignature)
+map <leader>rc <action>(ChangeSignature)
 map <leader>rr <action>(Refactorings.QuickListPopupAction)
 
 "" Git windows

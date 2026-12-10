@@ -16,25 +16,31 @@ local function root_only(markers)
     end
 end
 
+-- The program each kind of mason package is installed with.
+local runtimes = { npm = "npm", pypi = "python3", golang = "go" }
+
+-- mason.nvim has no `ensure_installed` of its own. Language servers are handled
+-- by mason-lspconfig below; this covers the other tools. A package whose runtime
+-- is missing (npm on a machine without Node) is skipped.
+local function install_tools(names)
+    local registry = require("mason-registry")
+    registry.refresh(vim.schedule_wrap(function()
+        for _, name in ipairs(names) do
+            local found, pkg = pcall(registry.get_package, name)
+            if found and not pkg:is_installed() and not pkg:is_installing() then
+                local runtime = runtimes[pkg.spec.source.id:match("^pkg:(%a+)/")]
+                if not runtime or vim.fn.executable(runtime) == 1 then
+                    pkg:install()
+                end
+            end
+        end
+    end))
+end
+
 return {
     "neovim/nvim-lspconfig",
     dependencies = {
-        {
-            "williamboman/mason.nvim",
-            opts = {
-                ensure_installed = {
-                    "typescript-language-server",
-                    "svelte-language-server",
-                    "prettier",
-                    "eslint-lsp",
-                    "basedpyright",
-                    "ruff",
-                    "debugpy",
-                    "clangd",
-                    "clang-format",
-                },
-            },
-        },
+        "williamboman/mason.nvim",
         "williamboman/mason-lspconfig.nvim",
         "hrsh7th/cmp-nvim-lsp",
         "hrsh7th/cmp-buffer",
@@ -50,6 +56,14 @@ return {
     config = function()
         require("fidget").setup({})
         require("mason").setup()
+        install_tools({
+            "svelte-language-server",
+            "eslint-lsp",
+            "prettier",
+            "clang-format",
+            "debugpy",
+            "delve",
+        })
 
         -- C# and Razor are configured by easy-dotnet (plugins/dotnet.lua, lsp/easy_dotnet.lua).
         vim.lsp.config("*", {
@@ -283,17 +297,14 @@ return {
             },
         })
 
+        local language_servers = { "lua_ls", "zls", "basedpyright", "ruff", "clangd" }
+        if vim.fn.executable("npm") == 1 then
+            -- html is used by easy-dotnet for the markup in Razor files
+            vim.list_extend(language_servers, { "ts_ls", "html" })
+        end
+
         require("mason-lspconfig").setup({
-            ensure_installed = {
-                "lua_ls",
-                "ts_ls",
-                "zls",
-                "basedpyright",
-                "ruff",
-                "clangd",
-                "html", -- used by easy-dotnet for the markup in Razor files
-                -- "svelte"
-            },
+            ensure_installed = language_servers,
             automatic_enable = {
                 exclude = { "html" },
             },

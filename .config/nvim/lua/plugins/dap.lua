@@ -16,7 +16,7 @@ return {
 			"mfussenegger/nvim-dap-python",
 			"rcarriga/nvim-dap-ui",
 			"nvim-neotest/nvim-nio",
-			{ "williamboman/mason.nvim", opts = { ensure_installed = { "delve", "debugpy" } } },
+			"williamboman/mason.nvim", -- delve and debugpy are installed from lsp.lua
 			"theHamsta/nvim-dap-virtual-text",
 		},
 		config = function()
@@ -71,11 +71,23 @@ return {
 				justMyCode = true,
 			})
 
-			dap.adapters.lldb = {
-				type = "executable",
-				command = "/usr/bin/lldb-dap-18", -- adjust as needed, must be absolute path
-				name = "lldb",
-			}
+			-- lldb-dap is on PATH with Arch's `lldb` package. On macOS it lives
+			-- inside Xcode, where xcrun finds it.
+			local function lldb_dap_path()
+				local path = vim.fn.exepath("lldb-dap")
+				if path == "" and vim.fn.has("mac") == 1 then
+					path = vim.trim(vim.fn.system({ "xcrun", "-f", "lldb-dap" }))
+					if vim.v.shell_error ~= 0 then
+						path = ""
+					end
+				end
+				return path ~= "" and path or "lldb-dap"
+			end
+
+			-- A function, so the lookup only happens when debugging starts.
+			dap.adapters.lldb = function(callback)
+				callback({ type = "executable", command = lldb_dap_path(), name = "lldb" })
+			end
 
 		dap.configurations.zig = {
 			{
@@ -167,7 +179,7 @@ return {
 		vim.keymap.set("n", "<F70>", dap.run_to_cursor) -- <C-F10>
 		vim.keymap.set("n", "<leader>dc", dap.run_to_cursor) -- <C-F10>
 		vim.keymap.set("n", "<F82>", dap.goto_) -- <C-S-F10>
-		vim.keymap.set("n", "<leader>ds", dap.goto_) -- <C-S-F10>
+		vim.keymap.set("n", "<leader>dg", dap.goto_, { desc = "Debug jump to cursor line" }) -- <C-S-F10>
 		vim.keymap.set("n", "<F10>", dap.step_over)
 		vim.keymap.set("n", "<F11>", dap.step_into)
 		vim.keymap.set("n", "<F23>", dap.step_out)
