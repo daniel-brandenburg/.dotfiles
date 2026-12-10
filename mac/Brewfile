@@ -15,9 +15,7 @@ brew "procs"
 brew "fastfetch"
 brew "lazygit"
 brew "lazysql"
-brew "superfile" # the command is `spf`
 brew "gh"
-brew "transmission-cli"
 # brew "starship" # prompt; fish picks it up once installed
 
 # --- languages and build tools ---
